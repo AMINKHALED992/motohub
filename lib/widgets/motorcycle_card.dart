@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_assets.dart';
 import '../models/motorcycle.dart';
 
 class MotorcycleCard extends StatelessWidget {
@@ -14,7 +15,7 @@ class MotorcycleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final imagePath = motorcycle.imageUrl.isNotEmpty
         ? motorcycle.imageUrl
-        : 'assets/images/OIP.jpg';
+        : AppAssets.defaultBike;
 
     return Card(
       child: ListTile(

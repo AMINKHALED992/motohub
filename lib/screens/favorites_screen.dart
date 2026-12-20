@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../models/motorcycle.dart';
 import '../services/favorites_service.dart';
 import '../widgets/motorcycle_card.dart';
-import '../widgets/motorcycle_card.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});

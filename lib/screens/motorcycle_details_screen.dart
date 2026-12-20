@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_assets.dart';
 import '../models/motorcycle.dart';
 import '../services/favorites_service.dart';
 
@@ -65,12 +66,31 @@ class _MotorcycleDetailsScreenState
   @override
   Widget build(BuildContext context) {
     final motorcycle = widget.motorcycle;
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final imagePath = motorcycle.imageUrl.isNotEmpty
+        ? motorcycle.imageUrl
+        : AppAssets.defaultBike;
+
+    final details = <String, String?>{
+      'Year': _spec(motorcycle.year, ''),
+      'Category': _text(motorcycle.category),
+      'Cylinders': _spec(motorcycle.cylinders, ''),
+      'Cooling': _text(motorcycle.cooling),
+      'Gearbox': _text(motorcycle.gearbox),
+      'Transmission': _text(motorcycle.transmission),
+      'Weight (dry)': _spec(motorcycle.weightKg, 'kg'),
+      'Seat height': _spec(motorcycle.seatHeightMm, 'mm'),
+      'Fuel capacity': _spec(motorcycle.fuelCapacityL, 'L'),
+    };
+
+    final visibleDetails = details.entries
+        .where((entry) => entry.value != null)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          '${motorcycle.brand} ${motorcycle.name}',
-        ),
+        title: const Text('Details'),
         actions: [
           IconButton(
             onPressed: _toggleFavorite,
@@ -78,7 +98,7 @@ class _MotorcycleDetailsScreenState
               _isFavorite
                   ? Icons.favorite
                   : Icons.favorite_border,
-              color: _isFavorite ? Colors.red : null,
+              color: _isFavorite ? colors.primary : null,
             ),
           ),
         ],
@@ -86,63 +106,238 @@ class _MotorcycleDetailsScreenState
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Icon(Icons.two_wheeler, size: 120),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Image.asset(
+              imagePath,
+              height: 240,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: 240,
+                  color: colors.surfaceContainerHighest,
+                  child: Icon(
+                    Icons.two_wheeler,
+                    size: 96,
+                    color: colors.onSurfaceVariant,
+                  ),
+                );
+              },
+            ),
+          ),
           const SizedBox(height: 20),
           Text(
-            '${motorcycle.brand} ${motorcycle.name}',
-            textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .headlineSmall,
+            motorcycle.brand,
+            style: textTheme.titleMedium?.copyWith(
+              color: colors.primary,
+            ),
           ),
-          const SizedBox(height: 24),
-          _SpecificationTile(
-            title: 'Engine',
-            value: '${motorcycle.engineCc} CC',
+          const SizedBox(height: 4),
+          Text(
+            motorcycle.name,
+            style: textTheme.headlineSmall,
           ),
-          _SpecificationTile(
-            title: 'Cylinders',
-            value: '${motorcycle.cylinders}',
+          if (motorcycle.category.isNotEmpty ||
+              motorcycle.year > 0) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: [
+                if (motorcycle.category.isNotEmpty)
+                  Chip(label: Text(motorcycle.category)),
+                if (motorcycle.year > 0)
+                  Chip(label: Text('${motorcycle.year}')),
+              ],
+            ),
+          ],
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.settings,
+                  label: 'Engine',
+                  value:
+                      _spec(motorcycle.engineCc, 'CC') ??
+                      'N/A',
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.bolt,
+                  label: 'Horsepower',
+                  value:
+                      _spec(motorcycle.horsepower, 'HP') ??
+                      'N/A',
+                ),
+              ),
+            ],
           ),
-          _SpecificationTile(
-            title: 'Horsepower',
-            value: '${motorcycle.horsepower} HP',
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.rotate_right,
+                  label: 'Torque',
+                  value:
+                      _spec(motorcycle.torqueNm, 'Nm') ??
+                      'N/A',
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.speed,
+                  label: 'Top Speed',
+                  value:
+                      _spec(motorcycle.topSpeed, 'km/h') ??
+                      'N/A',
+                ),
+              ),
+            ],
           ),
-          _SpecificationTile(
-            title: 'Top Speed',
-            value: '${motorcycle.topSpeed} km/h',
-          ),
-          _SpecificationTile(
-            title: 'Price',
-            value:
-                '\$${motorcycle.price.toStringAsFixed(0)}',
-          ),
+          if (motorcycle.price > 0) ...[
+            const SizedBox(height: 12),
+            _StatCard(
+              icon: Icons.attach_money,
+              label: 'Price',
+              value:
+                  '\$${motorcycle.price.toStringAsFixed(0)}',
+            ),
+          ],
+          if (visibleDetails.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Text(
+              'Specifications',
+              style: textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                child: Column(
+                  children: [
+                    for (
+                      var i = 0;
+                      i < visibleDetails.length;
+                      i++
+                    ) ...[
+                      if (i > 0) const Divider(height: 1),
+                      _DetailRow(
+                        label: visibleDetails[i].key,
+                        value: visibleDetails[i].value!,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _SpecificationTile extends StatelessWidget {
-  const _SpecificationTile({
-    required this.title,
+String? _spec(num value, String unit) {
+  if (value <= 0) {
+    return null;
+  }
+
+  final text = value == value.roundToDouble()
+      ? value.round().toString()
+      : value.toString();
+
+  return unit.isEmpty ? text : '$text $unit';
+}
+
+String? _text(String value) {
+  return value.trim().isEmpty ? null : value;
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.label,
     required this.value,
   });
 
-  final String title;
+  final IconData icon;
+  final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Card(
-      child: ListTile(
-        title: Text(title),
-        trailing: Text(
-          value,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: colors.primary),
+            const SizedBox(height: 12),
+            Text(value, style: textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

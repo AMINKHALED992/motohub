@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../constants/app_assets.dart';
 import '../models/motorcycle.dart';
 import '../providers/motorcycle_provider.dart';
 import '../services/user_motorcycle_service.dart';
@@ -84,7 +85,7 @@ class _AddMotorcycleScreenState
         _topSpeedController.text.trim(),
       ),
       price: 0,
-      imageUrl: 'assets/images/OIP.jpg',
+      imageUrl: AppAssets.defaultBike,
     );
 
     await _service.addMotorcycle(motorcycle);

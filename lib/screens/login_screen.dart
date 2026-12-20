@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_assets.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.onLogin});
 
@@ -113,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                 child: ClipOval(
                                   child: Image.asset(
-                                    'assets/images/OIP.jpg',
+                                    AppAssets.defaultBike,
                                     fit: BoxFit.cover,
                                     errorBuilder:
                                         (

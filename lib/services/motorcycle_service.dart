@@ -22,23 +22,21 @@ class MotorcycleService {
 
   final Dio _dio;
 
-  // أسماء الصور الـ 9 الموجودة في assets/images/
   static const List<String> _imageNames = [
-    'OIP.jpg',
-    'OIP 2.jpg',
-    'OIP(1).jpg',
-    '3.jpg',
-    '4.jpg',
-    '5.jpg',
-    '6.jpg',
-    '8.jpg',
-    '9.jpg',
+    'bike_01.jpg',
+    'bike_02.jpg',
+    'bike_03.jpg',
+    'bike_04.jpg',
+    'bike_05.jpg',
+    'bike_06.jpg',
+    'bike_07.jpg',
+    'bike_08.jpg',
+    'bike_09.jpg',
   ];
 
-  // صور مخصصة لو حابب تخصص صورة لاسم موتوسيكل معين
   static const Map<String, String> _customImages = {
-    'supermoto': '3.jpg',
-    'roadster': '4.jpg',
+    'supermoto': 'bike_04.jpg',
+    'roadster': 'bike_05.jpg',
   };
 
   Future<List<Motorcycle>> getMotorcycles({
@@ -96,6 +94,19 @@ class MotorcycleService {
           (json['topSpeedKmh'] as num?)?.toDouble() ?? 0,
       price: 0,
       imageUrl: _getBikeImage(index: index, name: name),
+      year: (json['year'] as num?)?.round() ?? 0,
+      category: json['category']?.toString() ?? '',
+      torqueNm:
+          (engine['torqueNm'] as num?)?.toDouble() ?? 0,
+      cooling: engine['cooling']?.toString() ?? '',
+      weightKg:
+          (json['dryWeightKg'] as num?)?.toDouble() ?? 0,
+      seatHeightMm:
+          (json['seatHeightMm'] as num?)?.round() ?? 0,
+      fuelCapacityL:
+          (json['fuelCapacityL'] as num?)?.toDouble() ?? 0,
+      gearbox: json['gearbox']?.toString() ?? '',
+      transmission: json['transmission']?.toString() ?? '',
     );
   }
 
